@@ -173,14 +173,14 @@ class Logger extends AbstractLogger
             $serverParams['REMOTE_ADDR'],
             $serverParams['REMOTE_PORT'],
             $serverParams['REQUEST_METHOD'],
-            ($serverParams['CONTENT_TYPE'] ?: 'no-content-type'),
+            ($serverParams['CONTENT_TYPE'] ?? 'no-content-type'),
             "{$serverParams['REQUEST_SCHEME']}://{$serverParams['HTTP_HOST']}{$serverParams['REQUEST_URI']}",
-            ($serverParams['HTTP_USER_AGENT'] ?: 'no-user-agent'),
+            ($serverParams['HTTP_USER_AGENT'] ?? 'no-user-agent'),
             $requestId ?: 'no-request-id',
             $serverParams['SERVER_ADDR'],
             $serverParams['SERVER_PORT'],
             $this->env,
-            ($serverParams['HOSTNAME'] ?: 'no-hostname'),
+            ($serverParams['HOSTNAME'] ?? 'no-hostname'),
             $this->version
         ));
 
