@@ -43,6 +43,7 @@ tmp.*
 .DS_Store
 .env
 .npmrc
+.nvmrc
 .terraformrc
 
 # Files
