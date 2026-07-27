@@ -4,6 +4,8 @@
 
 # Directories
 **/.terraform/*
+.claude/
+.codex/
 .idea/
 .venv/
 .vscode/
