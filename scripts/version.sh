@@ -54,8 +54,9 @@
 ##
 
 # Check if in correct directory
-if [ ! -d "scripts" ]; then
-    echo "Please run this script from root of repository."
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ "$(pwd)" != "${REPO_ROOT}" ]; then
+    echo "Please run this script from root of repo."
     exit 1
 fi
 
@@ -71,13 +72,14 @@ elif test -f "package.json"; then
 fi
 
 # For project version, take the 1st line in the project config file containing the word "version"
+# Branch name may be used as Docker tag hence remove invalid chars such as /
 PROJECT_VERSION=$(cat ${PROJECT_CONFIG_FILE} | grep 'version' | awk 'NR==1{ print $0 }' | sed 's/version//i')
-GIT_BRANCH=$(git rev-parse --symbolic-full-name --abbrev-ref HEAD)
+PROJECT_VERSION=$(echo "${PROJECT_VERSION}" | sed 's/[^a-z0-9\.\+\-]//g') # allows 1.0.0-alpha+001 as per semver.org
+GIT_BRANCH=$(git rev-parse --symbolic-full-name --abbrev-ref HEAD | sed 's/[^a-z0-9]//g')
 GIT_COMMIT=$(git rev-parse --short HEAD) # short commit reference is sufficient
 TIMESTAMP=$(date -u +%Y%m%dT%H%MZ) # use UTC for easier comparison, runs on Linux and macOS, no symbols
 
 # Application version must start with "v" to prevent accidental treatment as a primitive number if starting with a digit
-# Application version may be used as Docker tag hence only allow letters, digits, underscores, periods and hyphens
+# This may be used as Docker tag hence using sed to limit to 128 chars, the maximum length allowed for a Docker tag
 APPLICATION_VERSION="v${PROJECT_VERSION}-${GIT_BRANCH}-${GIT_COMMIT}-${TIMESTAMP}"
-APPLICATION_VERSION=$(echo "${APPLICATION_VERSION}" | sed 's/[^a-z0-9_\.\-]//gi')
-echo "${APPLICATION_VERSION}" > VERSION.txt
+echo "${APPLICATION_VERSION}" | sed 's/^\(.\{128\}\).*$/\1/' > VERSION.txt
